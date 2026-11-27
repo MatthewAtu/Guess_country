@@ -133,7 +133,7 @@ function GenGameHints(){
         }
     }, [completetionStatus, dataLoaded]);
 
-     async function customGame(){
+    async function customGame(){
         const res = await fetch(`/api/customGame?mode=${gamemode}&value=${URLvalue}`, {
             method: "POST",
             headers: { 
