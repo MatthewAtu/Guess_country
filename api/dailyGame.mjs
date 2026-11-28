@@ -33,7 +33,7 @@ const currDate = new Date(UTCdate).toISOString();
 
       while (true) {
           const response = await fetch(
-              `https://api.restcountries.com/countries/v5?limit=${limit}&offset=${offset}&response_fields=names.common,capitals,flag.url_png,languages,continents`,
+              `https://api.restcountries.com/countries/v5?classification.un_member=true&limit=${limit}&offset=${offset}&response_fields=names.common,capitals,flag.url_png,languages,continents`,
               {
                   headers: {
                       Authorization: `${process.env.REST_API_KEY}`
