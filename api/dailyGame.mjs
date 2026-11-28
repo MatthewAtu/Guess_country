@@ -26,53 +26,102 @@ const UTCdate = Date.UTC(
 
 const currDate = new Date(UTCdate).toISOString();
 
-    const loadCountryData = async () => {
-      try {
-        const factres = await fetch("https://restcountries.com/v3.1/independent?status=true&fields=name,capital,flags,languages,continents");
-        const data = await factres.json();
+  const loadCountryData = async () => {
+      const allCountries = [];
+      let offset = 0;
+      const limit = 100;
 
-        countrynames = data.map(fact => fact.name.common);
-        continentnames = data.map(fact => fact.continents);
-        flagImg = data.map(fact => fact.flags.png);
-        capitalnames = data.map(fact => fact.capital);
-        countryLanguages = data.map(fact => fact.languages);
+      while (true) {
+          const response = await fetch(
+              `https://api.restcountries.com/countries/v5?limit=${limit}&offset=${offset}&response_fields=names.common,capitals,flag.url_png,languages,continents`,
+              {
+                  headers: {
+                      Authorization: `${process.env.REST_API_KEY}`
+                  }
+              }
+          );
 
-        console.log(currDate + ": daily data loaded successfully.");
-      } catch (error) {
-        console.log("Country data load error:", error);
+          if (!response.ok) {
+              throw new Error(`Country API error: ${response.status}`);
+          }
+
+          const result = await response.json();
+
+          allCountries.push(...result.data.objects);
+
+          if (!result.data.meta.more) {
+              break;
+          }
+
+          offset += limit;
       }
+
+      return allCountries;
     };
 
-    await loadCountryData();
+    try{
+      const countries = await loadCountryData();
 
-    const readDB = async (key) => {
-      try{
-        const redis = createClient({ url: process.env.guess_country_daily_REDIS_URL });
+      if (countries) {
+        countrynames = countries.map(
+          country => country.names.common
+        );
+        continentnames = countries.map(
+          country => country.continents
+        );
+        flagImg = countries.map(
+          country => country.flag.url_png
+        );
+        capitalnames = countries.map(
+          country => country.capitals.map(capital => capital.name)
+        );
+        countryLanguages = countries.map(
+          country => country.languages.map(language => language.name)
+        );
 
-        redis.on("error", err => console.log("Redis Client Error:", err));
-        await redis.connect();
-        console.log("Redis Read connected!");
-       
-
-        if (key === "currentDayIndex"){
-          return Number(await redis.get("currentDayIndex"));
-        }else if (key === "DailyCompleteStatus"){
-          return await redis.get("DailyCompleteStatus");
-        }
-              
-        await redis.quit();
-
-        
-
-      }catch(err) {
-        console.error("callDB error:", err);
-      }  
+        console.log(currDate + ": daily data loaded successfully.");
+      }else {
+        console.log("daily data loaded unsuccessfully.");
+      }
+    } catch(error){
+      console.log(error);
     }
 
-    const writeDB = async (key, value) => {
-      try{
-        const redis = createClient({ url: process.env.guess_country_daily_REDIS_URL });
+    const readDB = async (key) => {
+        const redis = createClient({ url: process.env.REDIS_URL });
 
+        try {
+            redis.on("error", err => {
+                console.log("Redis Client Error:", err);
+            });
+
+            await redis.connect();
+            console.log("Redis Read connected!");
+
+            let result;
+
+            if (key === "currentDayIndex") {
+                result = Number(await redis.get("currentDayIndex"));
+            } else if (key === "DailyCompleteStatus") {
+                result = await redis.get("DailyCompleteStatus");
+            }
+
+            return result;
+
+        } catch (err) {
+            console.error("callDB error:", err);
+        } finally {
+            if (redis.isOpen) {
+              console.log("redis close")
+              redis.destroy();
+            }
+        }
+    };
+
+    const writeDB = async (key, value) => {
+      const redis = createClient({ url: process.env.REDIS_URL });
+
+      try{
         redis.on("error", err => console.log("Redis Client Error:", err));
         await redis.connect();
         console.log("Redis Write connected!");
@@ -91,12 +140,14 @@ const currDate = new Date(UTCdate).toISOString();
             console.log(`${key}`, "is an invalid key.");
             break;
         }
-              
-        await redis.quit();
-
       }catch(err) {
         console.error("callDB error:", err);
-      }  
+      } finally {
+        if(redis.isOpen){
+          console.log("redis close");
+          redis.destroy();
+        }
+      }
     }
 
     const getDateIndex = () => {
@@ -133,7 +184,6 @@ export default async function handler(req, res) {
     await writeDB(keys.dailyIndex, countryIndex);
   }
   
-
   let dailyCountryNames = countrynames[countryIndex];
   let dailyContinentNames = continentnames[countryIndex];
   let dailyFlagImg = flagImg[countryIndex];

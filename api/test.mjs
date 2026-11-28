@@ -7,18 +7,63 @@ let capitalnames = [];
 let countryLanguages = [];
 
 const currDate = new Date().toISOString().slice(0, 10);
+const loadCountryData = async () => {
+    const allCountries = [];
+    let offset = 0;
+    const limit = 100;
+
+    while (true) {
+        const response = await fetch(
+            `https://api.restcountries.com/countries/v5?limit=${limit}&offset=${offset}&response_fields=names.common,capitals,flag.url_png,languages,continents`,
+            {
+                headers: {
+                    Authorization: `${process.env.REST_API_KEY}`
+                }
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(`Country API error: ${response.status}`);
+          }
+
+          const result = await response.json();
+
+          allCountries.push(...result.data.objects);
+
+          if (!result.data.meta.more) {
+              break;
+          }
+
+          offset += limit;
+      }
+
+      return allCountries;
+    };
 
 try{
-        const factres = await fetch("https://restcountries.com/v3.1/independent?status=true&fields=name,capital,flags,languages,continents");
-        const data = await factres.json();
-        
-        countrynames = data.map(fact => fact.name.common);
-        continentnames = data.map(fact => fact.continents);
-        flagImg = data.map(fact => fact.flags.png);
-        capitalnames = data.map(fact => fact.capital);
-        countryLanguages = data.map(fact => fact.languages);
+    const countries = await loadCountryData();
 
-        console.log(currDate + ": Data loaded successfully.");
+    if (countries) {
+            countrynames = countries.map(
+                country => country.names.common
+            );
+            continentnames = countries.map(
+                country => country.continents
+            );
+            flagImg = countries.map(
+                country => country.flag.url_png
+            );
+            capitalnames = countries.map(
+                country => country.capitals.map(capital => capital.name)
+            );
+            countryLanguages = countries.map(
+                country => country.languages.map(language => language.name)
+            );
+
+            console.log(currDate + ": daily data loaded successfully.");
+        }else {
+            console.log("daily data loaded unsuccessfully.");
+        }   
     }
     catch(error){
         console.log(error);
