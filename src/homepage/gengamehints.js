@@ -5,6 +5,7 @@ import SearchbarComponent from './searchbar';
 import Swal from 'sweetalert2';
 import DayTimerComponent from './dayTimerComponent';
 import ReactDOM from 'react-dom/client';
+import globegif from '../assets/globe-spinning.gif'
 
 //here the values will be displayed
 function getRandomInt(max) {
@@ -397,7 +398,11 @@ function updateRoll() {
 
 
     if (!dataLoaded) {
-        return <div>Loading...</div>;
+        return (
+            <div class="container">
+                <img src={globegif} alt="Animated demonstration" id='loading-globe'/>
+            </div>
+        )
     }
 
     return ( 

@@ -2,6 +2,9 @@
     height: auto;
     max-width: 100%;
     display: block;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
 }
 h1{
     text-align:center;
