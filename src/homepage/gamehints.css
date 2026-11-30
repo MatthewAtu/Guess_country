@@ -27,6 +27,19 @@
         user-select: none;
     }
 
+    .container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;   /* or 100dvh for mobile browsers */
+    }
+
+    #loading-globe {
+        height: 100px;
+        width: 100px;
+        height: auto;
+    }
+
     .hintBox.hidden{
         background-color: #000000;
     }

@@ -1,10 +1,12 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
 import GameHints from './gamehints';
 import SearchbarComponent from './searchbar';
 import Swal from 'sweetalert2';
 import DayTimerComponent from './dayTimerComponent';
 import ReactDOM from 'react-dom/client';
+import globegif from '../assets/globe-spinning.gif'
 
 //here the values will be displayed
 function getRandomInt(max) {
@@ -96,6 +98,9 @@ function GenGameHints(){
         roll: null
     });
 
+    const [dailyGuesses, setDailyGuesses ] = usePersistedState("DailyGuesses", [])
+    const [infiniteGuesses, setinfiniteGuesses] = usePersistedState("DailyGuesses", [])
+    const [customGuesses, setCustomGuesses] = usePersistedSessionState("customGuesses", []);
 
     const [hintCount, setHintCount] = useState(() =>
             Number(localStorage.getItem("counter_daily")) || 0
@@ -109,6 +114,7 @@ function GenGameHints(){
     //daily counter need the time from the api in order to store data that only resets after the date changes
     const [lastMode, setLastMode] = usePersistedState("lastMode", "daily");
     const [lastURLValue, setLastURlValue] = usePersistedState("lastValue", null);
+    let timerRoot = null;
 
     useEffect(()=>{
         const newDay = new Date();
@@ -124,10 +130,15 @@ function GenGameHints(){
                    </div>`,
             didOpen: () => {
                 hidehints(4);
-                const root = ReactDOM.createRoot(
-                    document.getElementById("gamecomplete-timer")
-                );
-                root.render(<DayTimerComponent/>);
+                const el = Swal.getHtmlContainer().querySelector("#gamecomplete-timer");
+                timerRoot = createRoot(el);
+                timerRoot.render(<DayTimerComponent />);
+            },
+            willClose: () => {
+                // defer, because React doesn't allow unmounting while it's rendering
+                const root = timerRoot;
+                timerRoot = null;
+                setTimeout(() => root?.unmount(), 0);
             },
             allowOutsideClick: false,
             confirmButtonColor: "#000000"
@@ -397,7 +408,11 @@ function updateRoll() {
 
 
     if (!dataLoaded) {
-        return <div>Loading...</div>;
+        return (
+            <div className="container">
+                <img src={globegif} alt="Animated demonstration" id='loading-globe'/>
+            </div>
+        )
     }
 
     return ( 
