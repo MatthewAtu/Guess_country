@@ -97,6 +97,9 @@ function GenGameHints(){
         roll: null
     });
 
+    const [dailyGuesses, setDailyGuesses ] = usePersistedState("DailyGuesses", [])
+    const [infiniteGuesses, setinfiniteGuesses] = usePersistedState("DailyGuesses", [])
+    const [customGuesses, setCustomGuesses] = usePersistedSessionState("customGuesses", []);
 
     const [hintCount, setHintCount] = useState(() =>
             Number(localStorage.getItem("counter_daily")) || 0

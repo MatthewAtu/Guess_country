@@ -16,58 +16,57 @@ let capitalnames = [];
 let countryLanguages = [];
 
 const currDate = new Date().toISOString().slice(0, 10);
+const langNames = new Intl.DisplayNames(["en"], { type: "language" });
+function languageNames(csv) {
+  if (!csv) return [];
+  const names = csv.split(",").map((tag) => {
+    const base = tag.split("-")[0]; // "en-CA" -> "en"
+    try {
+      return langNames.of(base) || base;
+    } catch {
+      return base;
+    }
+  });
+  return [...new Set(names)];
+}
   
 const loadCountryData = async () => {
-    const allCountries = [];
-    let offset = 0;
-    const limit = 100;
+  const allCountries = [];
 
-    while (true) {
-        const response = await fetch(
-            `https://api.restcountries.com/countries/v5?classification.un_member=true&limit=${limit}&offset=${offset}&response_fields=names.common,capitals,flag.url_png,languages,continents`,
-            {
-                headers: {
-                    Authorization: `${process.env.REST_API_KEY}`
-                }
-            }
-        );
+  const response = await fetch(
+    `https://secure.geonames.org/countryInfoJSON?username=mattatulol`
+  )
 
-        if (!response.ok) {
-            throw new Error(`Country API error: ${response.status}`);
-        }
+  if (!response.ok) {
+    throw new Error(`Country API error: ${response.status}`);
+  }
 
-        const result = await response.json();
+  const result = await response.json();
 
-        allCountries.push(...result.data.objects);
-
-        if (!result.data.meta.more) {
-            break;
-        }
-
-        offset += limit;
-    }
-
-    return allCountries;
+  allCountries.push(...result.geonames);
+  
+  return allCountries;
 };
+
 
 try{
     const countries = await loadCountryData();
 
     if (countries) {
       countrynames = countries.map(
-        country => country.names.common
+        country => country.countryName
       );
       continentnames = countries.map(
-        country => country.continents
+        country => country.continentName
       );
       flagImg = countries.map(
-        country => country.flag.url_png
+        country => `https://flagcdn.com/w320/${country.countryCode.toLowerCase()}.png`  
       );
       capitalnames = countries.map(
-        country => country.capitals.map(capital => capital.name)
+        country => country.capital
       );
       countryLanguages = countries.map(
-        country => country.languages.map(language => language.name)
+        country =>  languageNames(country.languages)
       );
 
       console.log(currDate + ": daily data loaded successfully.");

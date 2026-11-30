@@ -26,7 +26,6 @@ function Homepage({lastguesses}){
     const inertiaFrame = useRef(null);
     const velocity = useRef({ x: 0, y: 0 });
     const dragDistance = useRef(0);
-    const [selected, setSelected] = useState(null);
 
 
     const draw = () => {
@@ -58,7 +57,7 @@ function Homepage({lastguesses}){
     for (const f of features) {
       ctx.beginPath();
       path(f);
-      ctx.fillStyle = f === selectedRef.current ? SELECTED : LAND;
+      ctx.fillStyle = LAND;
       ctx.fill();
       ctx.stroke();
     }
@@ -143,7 +142,6 @@ function Homepage({lastguesses}){
         // a click, not a drag
         const country = pickCountry(ev.clientX, ev.clientY);
         selectedRef.current = country;
-        setSelected(country ? country.properties.name : null);
         requestDraw();
       }
     };
@@ -186,7 +184,7 @@ function Homepage({lastguesses}){
                     WebkitTapHighlightColor: "transparent",
                 }}
             />
-            <p>Selected: {selected ?? "none"}</p>
+            <p>pastguesses: {"none"}</p>
             </div>
             <h3>Use the hints below to guess the country</h3>
         </div> 

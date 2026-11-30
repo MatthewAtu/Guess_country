@@ -34,7 +34,7 @@ return(
     </div>
     <div className = "hintBox" id="hintBox2">
          <p>
-            <b>Language(s):</b> {gameData(gamemode).language}
+            <b>Language(s) spoken:</b> {gameData(gamemode).language}
         </p>
     </div>
     <div className= "hintBox" id="hintBox3">
