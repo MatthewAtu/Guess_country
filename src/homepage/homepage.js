@@ -1,5 +1,5 @@
 import './homepage.css';
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import geoUrl from "../assets/custom.geo.json";
 import { geoOrthographic, geoPath, geoGraticule10, geoContains } from "d3-geo";
 
@@ -14,7 +14,7 @@ const sphere = { type: "Sphere" };
 
 const OCEAN = "#cfe8ff";
 const LAND = "#000";
-const SELECTED = "#e4572e";
+// const SELECTED = "#e4572e";
 
 function Homepage({lastguesses}){
     const canvasRef = useRef(null);
